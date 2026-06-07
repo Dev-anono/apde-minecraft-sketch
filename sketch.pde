@@ -192,13 +192,6 @@ void draw() {
 
 // === VBO: СБОРКА МЕША МИРА ===
 void rebuildWorldMesh() {
-  if (worldMesh != null) {
-    try {
-      worldMesh.delete();
-    } catch (Exception e) {
-      worldMesh = null;
-    }
-  }
   worldMesh = createShape(GROUP);
 
   float offsetX = (WORLD_W / 2.0) * blockSize;
