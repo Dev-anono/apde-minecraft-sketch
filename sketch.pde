@@ -76,8 +76,10 @@ void setup() {
   jumpBtnX = width - jumpBtnR - 80;
   jumpBtnY = height - jumpBtnR - 80;
 
-  pauseBtnW = 75; pauseBtnH = 75;
-  pauseBtnX = 40; pauseBtnY = 40;
+  pauseBtnW = 75;
+  pauseBtnH = 75;
+  pauseBtnX = 40;
+  pauseBtnY = 40;
 
   md3BgColor = color(28, 27, 31, 190);
 
@@ -100,9 +102,12 @@ void generateWorld() {
 }
 
 void respawnPlayer() {
-  playerX = 0; playerZ = 0;
+  playerX = 0;
+  playerZ = 0;
   playerY = -blockSize * 4;
-  velocityX = 0; velocityY = 0; velocityZ = 0;
+  velocityX = 0;
+  velocityY = 0;
+  velocityZ = 0;
 }
 
 void draw() {
@@ -130,18 +135,18 @@ void draw() {
 
   if (isControllingPlayer) {
     camera(playerX, playerY - playerHeight/4, playerZ,
-           playerX - sin(playerYaw)*cos(playerPitch),
-           playerY - playerHeight/4 + sin(playerPitch),
-           playerZ - cos(playerYaw)*cos(playerPitch),
-           0, 1, 0);
+      playerX - sin(playerYaw)*cos(playerPitch),
+      playerY - playerHeight/4 + sin(playerPitch),
+      playerZ - cos(playerYaw)*cos(playerPitch),
+      0, 1, 0);
   } else {
     float lookX = -sin(freeCamYaw) * cos(freeCamPitch);
     float lookY = sin(freeCamPitch);
     float lookZ = -cos(freeCamYaw) * cos(freeCamPitch);
 
     camera(freeCamX, freeCamY, freeCamZ,
-           freeCamX + lookX, freeCamY + lookY, freeCamZ + lookZ,
-           0, 1, 0);
+      freeCamX + lookX, freeCamY + lookY, freeCamZ + lookZ,
+      0, 1, 0);
   }
 
   // Рисуем VBO-меш мира
@@ -168,13 +173,15 @@ void draw() {
   if (!isControllingPlayer) {
     pushMatrix();
     translate(playerX, playerY, playerZ);
-    fill(231, 76, 60); noStroke();
+    fill(231, 76, 60);
+    noStroke();
     box(playerSize, playerHeight, playerSize);
 
     translate(0, -playerHeight/4, 0);
     rotateY(playerYaw);
     rotateX(playerPitch);
-    stroke(46, 204, 113); strokeWeight(4);
+    stroke(46, 204, 113);
+    strokeWeight(4);
     line(0, 0, 0, 0, 0, -blockSize * 3);
     popMatrix();
   }
@@ -185,7 +192,13 @@ void draw() {
 
 // === VBO: СБОРКА МЕША МИРА ===
 void rebuildWorldMesh() {
-  if (worldMesh != null) { try { worldMesh.delete(); } catch (Exception e) { worldMesh = null; } }
+  if (worldMesh != null) {
+    try {
+      worldMesh.delete();
+    } catch (Exception e) {
+      worldMesh = null;
+    }
+  }
   worldMesh = createShape(GROUP);
 
   float offsetX = (WORLD_W / 2.0) * blockSize;
@@ -301,9 +314,12 @@ void handleBlockCollisions(String axis) {
     for (int y = startY; y <= endY; y++) {
       for (int z = startZ; z <= endZ; z++) {
         if (world[x][y][z] == 1) {
-          float bMinX = x * blockSize; float bMaxX = (x + 1) * blockSize;
-          float bMinY = y * blockSize; float bMaxY = (y + 1) * blockSize;
-          float bMinZ = z * blockSize; float bMaxZ = (z + 1) * blockSize;
+          float bMinX = x * blockSize;
+          float bMaxX = (x + 1) * blockSize;
+          float bMinY = y * blockSize;
+          float bMaxY = (y + 1) * blockSize;
+          float bMinZ = z * blockSize;
+          float bMaxZ = (z + 1) * blockSize;
 
           if (pMaxX > bMinX && pMinX < bMaxX && pMaxY > bMinY && pMinY < bMaxY && pMaxZ > bMinZ && pMinZ < bMaxZ) {
             if (axis.equals("X")) {
@@ -334,7 +350,8 @@ void handleBlockCollisions(String axis) {
 
 // === УПРАВЛЕНИЕ: РЕЖИМ ИГРОКА И СВОБОДНЫЙ 3D РЕДАКТОР ===
 void handleControls() {
-  velocityX = 0; velocityZ = 0;
+  velocityX = 0;
+  velocityZ = 0;
 
   if (isControllingPlayer) {
     boolean foundJoyTouch = false;
@@ -348,56 +365,68 @@ void handleControls() {
 
       if (id == joyTouchId) {
         foundJoyTouch = true;
-        joyCurrentX = tx; joyCurrentY = ty;
-        float dx = joyCurrentX - joyTouchX; float dy = joyCurrentY - joyTouchY;
+        joyCurrentX = tx;
+        joyCurrentY = ty;
+        float dx = joyCurrentX - joyTouchX;
+        float dy = joyCurrentY - joyTouchY;
         float len = sqrt(dx*dx + dy*dy);
-        if (len > joySize/2) { dx = (dx / len) * (joySize/2); dy = (dy / len) * (joySize/2); }
+        if (len > joySize/2) {
+          dx = (dx / len) * (joySize/2);
+          dy = (dy / len) * (joySize/2);
+        }
 
-        float forwardX = -sin(playerYaw); float forwardZ = -cos(playerYaw);
-        float rightX = cos(playerYaw); float rightZ = -sin(playerYaw);
-        float factorY = dy / (joySize/2); float factorX = dx / (joySize/2);
+        float forwardX = -sin(playerYaw);
+        float forwardZ = -cos(playerYaw);
+        float rightX = cos(playerYaw);
+        float rightZ = -sin(playerYaw);
+        float factorY = dy / (joySize/2);
+        float factorX = dx / (joySize/2);
 
         velocityX = (forwardX * -factorY + rightX * factorX) * moveSpeed;
         velocityZ = (forwardZ * -factorY + rightZ * factorX) * moveSpeed;
-      }
-      else if (joyTouchId == -1 && tx < width/2 && id != jumpTouchId && id != lookTouchId) {
+      } else if (joyTouchId == -1 && tx < width/2 && id != jumpTouchId && id != lookTouchId) {
         joyTouchId = id;
         joystickActive = true;
-        joyTouchX = tx; joyTouchY = ty;
-        joyCurrentX = tx; joyCurrentY = ty;
+        joyTouchX = tx;
+        joyTouchY = ty;
+        joyCurrentX = tx;
+        joyCurrentY = ty;
         foundJoyTouch = true;
-      }
-
-      else if (id == jumpTouchId) {
+      } else if (id == jumpTouchId) {
         foundJumpTouch = true;
         if (isGrounded) velocityY = jumpStrength;
-      }
-      else if (jumpTouchId == -1 && dist(tx, ty, jumpBtnX, jumpBtnY) < jumpBtnR && id != joyTouchId && id != lookTouchId) {
+      } else if (jumpTouchId == -1 && dist(tx, ty, jumpBtnX, jumpBtnY) < jumpBtnR && id != joyTouchId && id != lookTouchId) {
         jumpTouchId = id;
         foundJumpTouch = true;
         if (isGrounded) velocityY = jumpStrength;
-      }
-
-      else if (id == lookTouchId) {
+      } else if (id == lookTouchId) {
         foundLookTouch = true;
         playerYaw -= (tx - lastLookX) * 0.004;
         playerPitch += (ty - lastLookY) * 0.004;
         playerPitch = constrain(playerPitch, -PI/2.5, PI/2.5);
-        lastLookX = tx; lastLookY = ty;
-      }
-      else if (lookTouchId == -1 && tx >= width/2 && dist(tx, ty, jumpBtnX, jumpBtnY) > jumpBtnR && id != joyTouchId && id != jumpTouchId) {
+        lastLookX = tx;
+        lastLookY = ty;
+      } else if (lookTouchId == -1 && tx >= width/2 && dist(tx, ty, jumpBtnX, jumpBtnY) > jumpBtnR && id != joyTouchId && id != jumpTouchId) {
         lookTouchId = id;
-        lastLookX = tx; lastLookY = ty;
+        lastLookX = tx;
+        lastLookY = ty;
         foundLookTouch = true;
 
-        isMining = true; miningTriggered = false;
+        isMining = true;
+        miningTriggered = false;
         mineStartTime = millis();
-        mineStartPointX = tx; mineStartPointY = ty;
+        mineStartPointX = tx;
+        mineStartPointY = ty;
       }
     }
 
-    if (!foundJoyTouch) { joyTouchId = -1; joystickActive = false; }
-    if (!foundJumpTouch) { jumpTouchId = -1; }
+    if (!foundJoyTouch) {
+      joyTouchId = -1;
+      joystickActive = false;
+    }
+    if (!foundJumpTouch) {
+      jumpTouchId = -1;
+    }
     if (!foundLookTouch) {
       if (isMining && !miningTriggered && (millis() - mineStartTime < 250) && dist(lastLookX, lastLookY, mineStartPointX, mineStartPointY) < 25) {
         tryPlaceBlock();
@@ -418,7 +447,6 @@ void handleControls() {
         }
       }
     }
-
   } else {
     // === НАВИГАЦИЯ 3D РЕДАКТОРА (СПЕКТАТОР) ===
     if (touches.length == 1) {
@@ -431,9 +459,9 @@ void handleControls() {
         freeCamPitch += (mouseY - pmouseY) * 0.005;
         freeCamPitch = constrain(freeCamPitch, -PI/2.1, PI/2.1);
       }
-      lastTouchCX = -1; lastPinchDist = -1;
-    }
-    else if (touches.length == 2) {
+      lastTouchCX = -1;
+      lastPinchDist = -1;
+    } else if (touches.length == 2) {
       lookTouchId = -1;
 
       float cx = (touches[0].x + touches[1].x) / 2.0;
@@ -464,22 +492,32 @@ void handleControls() {
         freeCamY -= deltaCY * 0.3;
       }
 
-      lastTouchCX = cx; lastTouchCY = cy; lastPinchDist = d;
+      lastTouchCX = cx;
+      lastTouchCY = cy;
+      lastPinchDist = d;
     } else {
-      lookTouchId = -1; lastTouchCX = -1; lastPinchDist = -1;
+      lookTouchId = -1;
+      lastTouchCX = -1;
+      lastPinchDist = -1;
     }
   }
 }
 
 void tryPlaceBlock() {
   if (lastTargetX != -1 && sideHit != -1) {
-    int newX = lastTargetX; int newY = lastTargetY; int newZ = lastTargetZ;
-    if (sideHit == 0) newZ++; if (sideHit == 1) newZ--;
-    if (sideHit == 2) newY++; if (sideHit == 3) newY--;
-    if (sideHit == 4) newX++; if (sideHit == 5) newX--;
+    int newX = lastTargetX;
+    int newY = lastTargetY;
+    int newZ = lastTargetZ;
+    if (sideHit == 0) newZ++;
+    if (sideHit == 1) newZ--;
+    if (sideHit == 2) newY++;
+    if (sideHit == 3) newY--;
+    if (sideHit == 4) newX++;
+    if (sideHit == 5) newX--;
 
     if (newX >= 0 && newX < WORLD_W && newY >= 0 && newY < WORLD_H && newZ >= 0 && newZ < WORLD_D) {
-      float offsetX = (WORLD_W / 2.0) * blockSize; float offsetZ = (WORLD_D / 2.0) * blockSize;
+      float offsetX = (WORLD_W / 2.0) * blockSize;
+      float offsetZ = (WORLD_D / 2.0) * blockSize;
       float bx = newX * blockSize - offsetX + blockSize/2;
       float by = -newY * blockSize - blockSize/2;
       float bz = newZ * blockSize - offsetZ + blockSize/2;
@@ -497,31 +535,46 @@ void tryPlaceBlock() {
 }
 
 void checkTargetBlock() {
-  lastTargetX = -1; lastTargetY = -1; lastTargetZ = -1; sideHit = -1;
+  lastTargetX = -1;
+  lastTargetY = -1;
+  lastTargetZ = -1;
+  sideHit = -1;
   if (!isControllingPlayer) return;
 
-  float cx = playerX; float cy = playerY - playerHeight/4; float cz = playerZ;
+  float cx = playerX;
+  float cy = playerY - playerHeight/4;
+  float cz = playerZ;
   float lookX = -sin(playerYaw) * cos(playerPitch);
   float lookY = sin(playerPitch);
   float lookZ = -cos(playerYaw) * cos(playerPitch);
 
-  float step = 0.4; float maxDist = blockSize * 6.0;
-  float offsetX = (WORLD_W / 2.0) * blockSize; float offsetZ = (WORLD_D / 2.0) * blockSize;
+  float step = 0.4;
+  float maxDist = blockSize * 6.0;
+  float offsetX = (WORLD_W / 2.0) * blockSize;
+  float offsetZ = (WORLD_D / 2.0) * blockSize;
 
   for (float d = 0; d < maxDist; d += step) {
-    cx += lookX * step; cy += lookY * step; cz += lookZ * step;
+    cx += lookX * step;
+    cy += lookY * step;
+    cz += lookZ * step;
     int mapX = floor((cx + offsetX) / blockSize);
     int mapY = floor((-cy) / blockSize);
     int mapZ = floor((cz + offsetZ) / blockSize);
 
     if (hasBlock(mapX, mapY, mapZ)) {
-      lastTargetX = mapX; lastTargetY = mapY; lastTargetZ = mapZ;
+      lastTargetX = mapX;
+      lastTargetY = mapY;
+      lastTargetZ = mapZ;
       float bx = mapX * blockSize - offsetX + blockSize/2;
       float by = -mapY * blockSize - blockSize/2;
       float bz = mapZ * blockSize - offsetZ + blockSize/2;
 
-      float diffX = cx - bx; float diffY = cy - by; float diffZ = cz - bz;
-      float absX = abs(diffX); float absY = abs(diffY); float absZ = abs(diffZ);
+      float diffX = cx - bx;
+      float diffY = cy - by;
+      float diffZ = cz - bz;
+      float absX = abs(diffX);
+      float absY = abs(diffY);
+      float absZ = abs(diffZ);
 
       if (absX > absY && absX > absZ) sideHit = (diffX > 0) ? 4 : 5;
       else if (absY > absX && absY > absZ) sideHit = (diffY > 0) ? 3 : 2;
@@ -538,8 +591,10 @@ void mouseReleased() {
   }
 
   if (isPaused) {
-    float menuW = 380; float menuH = 260;
-    float mx = width/2 - menuW/2; float my = height/2 - menuH/2;
+    float menuW = 380;
+    float menuH = 260;
+    float mx = width/2 - menuW/2;
+    float my = height/2 - menuH/2;
     if (mouseX > mx + 40 && mouseX < mx + menuW - 40) {
       if (mouseY > my + 95 && mouseY < my + 150) {
         isControllingPlayer = !isControllingPlayer;
@@ -553,7 +608,8 @@ void mouseReleased() {
         freeCamPitch = playerPitch;
       }
       if (mouseY > my + 170 && mouseY < my + 225) {
-        respawnPlayer(); isPaused = false;
+        respawnPlayer();
+        isPaused = false;
         lookTouchId = -1;
       }
     }
@@ -615,55 +671,84 @@ void generateCleanTextures() {
 }
 
 void drawUI() {
-  hint(DISABLE_DEPTH_TEST); camera(); noLights();
+  hint(DISABLE_DEPTH_TEST);
+  camera();
+  noLights();
 
-  noStroke(); fill(md3BgColor);
+  noStroke();
+  fill(md3BgColor);
   rect(pauseBtnX, pauseBtnY, pauseBtnW, pauseBtnH, 16);
-  fill(255, 230); textAlign(CENTER, CENTER); textSize(24);
+  fill(255, 230);
+  textAlign(CENTER, CENTER);
+  textSize(24);
   text("||", pauseBtnX + pauseBtnW/2, pauseBtnY + pauseBtnH/2 - 2);
 
   if (isPaused) {
-    fill(0, 130); rect(0, 0, width, height);
-    float menuW = 380; float menuH = 260;
-    float mx = width/2 - menuW/2; float my = height/2 - menuH/2;
-    fill(md3BgColor); rect(mx, my, menuW, menuH, 28);
+    fill(0, 130);
+    rect(0, 0, width, height);
+    float menuW = 380;
+    float menuH = 260;
+    float mx = width/2 - menuW/2;
+    float my = height/2 - menuH/2;
+    fill(md3BgColor);
+    rect(mx, my, menuW, menuH, 28);
 
-    fill(255, 240); textSize(24); text("Пауза", width/2, my + 45);
-    fill(255, 20); rect(mx + 40, my + 95, menuW - 80, 55, 16);
-    fill(255, 220); textSize(16);
+    fill(255, 240);
+    textSize(24);
+    text("Пауза", width/2, my + 45);
+    fill(255, 20);
+    rect(mx + 40, my + 95, menuW - 80, 55, 16);
+    fill(255, 220);
+    textSize(16);
     text("Режим: " + (isControllingPlayer ? "ИГРОК" : "РЕДАКТОР"), width/2, my + 122);
 
-    fill(255, 20); rect(mx + 40, my + 170, menuW - 80, 55, 16);
-    fill(255, 220); text("РЕСПАВН", width/2, my + 197);
-
+    fill(255, 20);
+    rect(mx + 40, my + 170, menuW - 80, 55, 16);
+    fill(255, 220);
+    text("РЕСПАВН", width/2, my + 197);
   } else {
     if (isControllingPlayer) {
-      noStroke(); fill(md3BgColor);
+      noStroke();
+      fill(md3BgColor);
       ellipse(jumpBtnX, jumpBtnY, jumpBtnR * 2, jumpBtnR * 2);
-      fill(255, 240); textSize(18); text("JUMP", jumpBtnX, jumpBtnY);
+      fill(255, 240);
+      textSize(18);
+      text("JUMP", jumpBtnX, jumpBtnY);
 
       if (joystickActive) {
-        fill(255, 15); ellipse(joyTouchX, joyTouchY, joySize, joySize);
-        float dx = joyCurrentX - joyTouchX; float dy = joyCurrentY - joyTouchY;
+        fill(255, 15);
+        ellipse(joyTouchX, joyTouchY, joySize, joySize);
+        float dx = joyCurrentX - joyTouchX;
+        float dy = joyCurrentY - joyTouchY;
         float len = sqrt(dx*dx + dy*dy);
-        if (len > joySize/2) { dx = (dx / len) * (joySize/2); dy = (dy / len) * (joySize/2); }
+        if (len > joySize/2) {
+          dx = (dx / len) * (joySize/2);
+          dy = (dy / len) * (joySize/2);
+        }
 
-        fill(255, 50); ellipse(joyTouchX, joyTouchY, joySize * 0.4, joySize * 0.4);
-        fill(255, 180); ellipse(joyTouchX + dx, joyTouchY + dy, joySubSize, joySubSize);
+        fill(255, 50);
+        ellipse(joyTouchX, joyTouchY, joySize * 0.4, joySize * 0.4);
+        fill(255, 180);
+        ellipse(joyTouchX + dx, joyTouchY + dy, joySubSize, joySubSize);
       }
 
-      stroke(255, 180); strokeWeight(2.5);
+      stroke(255, 180);
+      strokeWeight(2.5);
       line(width/2 - 12, height/2, width/2 + 12, height/2);
       line(width/2, height/2 - 12, width/2, height/2 + 12);
-
     } else {
-      float infoW = 540; float infoH = 45;
-      noStroke(); fill(md3BgColor);
+      float infoW = 540;
+      float infoH = 45;
+      noStroke();
+      fill(md3BgColor);
       rect(width - infoW - 30, 30, infoW, infoH, 12);
-      fill(255, 200); textSize(14); textAlign(CENTER, CENTER);
+      fill(255, 200);
+      textSize(14);
+      textAlign(CENTER, CENTER);
       text("1 палец — обзор; 2 пальца: щипок — зум, сдвиг — перемещение по осям экрана", width - infoW/2 - 30, 30 + infoH/2);
     }
   }
 
-  textAlign(LEFT, BASELINE); hint(ENABLE_DEPTH_TEST);
+  textAlign(LEFT, BASELINE);
+  hint(ENABLE_DEPTH_TEST);
 }
