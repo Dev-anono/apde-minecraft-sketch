@@ -185,7 +185,7 @@ void draw() {
 
 // === VBO: СБОРКА МЕША МИРА ===
 void rebuildWorldMesh() {
-  if (worldMesh != null) worldMesh.delete();
+  if (worldMesh != null) { try { worldMesh.delete(); } catch (Exception e) { worldMesh = null; } }
   worldMesh = createShape(GROUP);
 
   float offsetX = (WORLD_W / 2.0) * blockSize;
@@ -576,8 +576,6 @@ void generateCleanTextures() {
 
   // Детерминированный шум через noise() с фиксированным seed
   noiseSeed(42);
-  float n1 = noise(0.5);
-  float n2 = noise(1.5);
 
   for (int y = 0; y < 16; y++) {
     for (int x = 0; x < 16; x++) {
