@@ -189,8 +189,6 @@ void draw() {
   popMatrix();
   drawUI();
 }
-
-// === VBO: СБОРКА МЕША МИРА ===
 void rebuildWorldMesh() {
   worldMesh = createShape(GROUP);
 
